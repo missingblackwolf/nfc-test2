@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Test NFC</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 100px;
+}
+#status {
+    font-size: 30px;
+}
+</style>
+</head>
+<body>
+
+<h1 id="status">📱 Przyłóż NFC</h1>
+
+<script>
+async function startNFC() {
+    if (!("NDEFReader" in window)) {
+        document.getElementById("status").textContent =
+            "❌ NFC nie jest obsługiwane";
+        return;
+    }
+
+    try {
+        const ndef = new NDEFReader();
+        await ndef.scan();
+
+        ndef.addEventListener("reading", () => {
+            document.getElementById("status").textContent =
+                "✅ Wykryto NFC!";
+        });
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "❌ Brak dostępu do NFC";
+    }
+}
+
+startNFC();
+</script>
+
+</body>
+</html>
