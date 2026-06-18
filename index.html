@@ -1,82 +1,264 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
+
 <meta charset="UTF-8">
-<title>NFC Key Test</title>
+<title>Zylra</title>
 
 <style>
-body {
-    font-family: Arial;
-    text-align: center;
-    margin-top: 100px;
+
+*{
+box-sizing:border-box;
+font-family:Arial;
 }
 
-#status {
-    font-size: 30px;
+body{
+margin:0;
+background:#0b0b12;
+color:white;
+height:100vh;
+display:flex;
 }
+
+
+#login{
+width:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+
+.card{
+background:#171725;
+padding:40px;
+border-radius:25px;
+box-shadow:0 0 30px #000;
+text-align:center;
+}
+
+
+button{
+background:#5865f2;
+color:white;
+border:0;
+padding:15px 30px;
+border-radius:15px;
+cursor:pointer;
+font-size:18px;
+margin-top:20px;
+}
+
+
+button:hover{
+transform:scale(1.05);
+}
+
+
+#app{
+display:none;
+width:100%;
+}
+
+
+.sidebar{
+
+width:260px;
+background:#11111c;
+padding:25px;
+
+}
+
+
+.logo{
+font-size:35px;
+font-weight:bold;
+margin-bottom:40px;
+}
+
+
+.menu button{
+width:100%;
+}
+
+
+.content{
+padding:40px;
+}
+
+
 </style>
 
 </head>
+
+
 <body>
 
-<h1>🔑 NFC Key System</h1>
 
-<p id="status">Kliknij i przyłóż NFC</p>
+<div id="login">
 
-<button onclick="startNFC()">Start NFC</button>
+
+<div class="card">
+
+<h1>🔑 Zylra NFC</h1>
+
+<p id="status">
+Przyłóż klucz NFC
+</p>
+
+
+<button onclick="startNFC()">
+Start NFC
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+<div id="error">
+
+
+</div>
+
+
+
+
+<div id="app">
+
+
+<div class="sidebar">
+
+
+<div class="logo">
+Zylra
+</div>
+
+
+<div class="menu">
+
+<button>
+🏠 Strona główna
+</button>
+
+
+<button>
+🧪 Test
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+<div class="content">
+
+
+<h1>
+Witaj w Zylra 😎
+</h1>
+
+
+<p>
+Tutaj będą funkcje
+</p>
+
+
+</div>
+
+
+</div>
+
+
 
 <script>
 
-async function startNFC() {
 
-    try {
-
-        const ndef = new NDEFReader();
-
-        await ndef.scan();
-
-        document.getElementById("status").innerHTML =
-        "📱 Czekam na klucz...";
+const PASSWORD="94601356931";
 
 
-        ndef.onreading = event => {
-
-            let text = "";
-
-            for (const record of event.message.records) {
-
-                const decoder = new TextDecoder();
-
-                text += decoder.decode(record.data);
-
-            }
+async function startNFC(){
 
 
-            if (text === "MAKS123") {
-
-                document.getElementById("status").innerHTML =
-                "✅ Poprawny klucz!";
-
-            } else {
-
-                document.getElementById("status").innerHTML =
-                "❌ Zły klucz: " + text;
-
-            }
-
-        };
+try{
 
 
-    } catch(e) {
+let ndef=new NDEFReader();
 
-        document.getElementById("status").innerHTML =
-        "Błąd: " + e;
+await ndef.scan();
 
-    }
+
+document.getElementById("status").innerHTML=
+"📱 Czekam...";
+
+
+ndef.onreading=e=>{
+
+
+let text="";
+
+
+for(const record of e.message.records){
+
+text+=new TextDecoder()
+.decode(record.data);
 
 }
 
+
+
+if(text===PASSWORD){
+
+
+document.getElementById("login").style.display="none";
+
+document.getElementById("app").style.display="flex";
+
+
+}else{
+
+
+document.getElementById("login").innerHTML=`
+
+<div class="card">
+
+<h1>❌ Niepoprawny tag Zylra</h1>
+
+<button onclick="location.reload()">
+Spróbuj ponownie
+</button>
+
+
+</div>`;
+
+}
+
+
+
+};
+
+
+
+}catch(e){
+
+alert(e);
+
+}
+
+
+}
+
+
 </script>
+
 
 </body>
 </html>
