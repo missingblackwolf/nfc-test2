@@ -1,19 +1,82 @@
-<button onclick="startNFC()">Rozpocznij skanowanie NFC</button>
-<p id="status">Kliknij przycisk</p>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>NFC Key Test</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 100px;
+}
+
+#status {
+    font-size: 30px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🔑 NFC Key System</h1>
+
+<p id="status">Kliknij i przyłóż NFC</p>
+
+<button onclick="startNFC()">Start NFC</button>
 
 <script>
-async function startNFC() {
-  try {
-    const ndef = new NDEFReader();
-    await ndef.scan();
-    document.getElementById("status").textContent = "📱 Czekam na NFC";
 
-    ndef.addEventListener("reading", () => {
-      document.getElementById("status").textContent = "✅ Wykryto NFC!";
-    });
-  } catch (e) {
-    document.getElementById("status").textContent =
-      "❌ Błąd: " + e.message;
-  }
+async function startNFC() {
+
+    try {
+
+        const ndef = new NDEFReader();
+
+        await ndef.scan();
+
+        document.getElementById("status").innerHTML =
+        "📱 Czekam na klucz...";
+
+
+        ndef.onreading = event => {
+
+            let text = "";
+
+            for (const record of event.message.records) {
+
+                const decoder = new TextDecoder();
+
+                text += decoder.decode(record.data);
+
+            }
+
+
+            if (text === "MAKS123") {
+
+                document.getElementById("status").innerHTML =
+                "✅ Poprawny klucz!";
+
+            } else {
+
+                document.getElementById("status").innerHTML =
+                "❌ Zły klucz: " + text;
+
+            }
+
+        };
+
+
+    } catch(e) {
+
+        document.getElementById("status").innerHTML =
+        "Błąd: " + e;
+
+    }
+
 }
+
 </script>
+
+</body>
+</html>
